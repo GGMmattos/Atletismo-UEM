@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getAllNoticias, getContent } from "@/lib/content";
 import ButtonLink from "@/components/ButtonLink";
 import ImpactoStats from "@/components/ImpactoStats";
-import NoticiaCard from "@/components/NoticiaCard";
+import CarrosselDestaques from "@/components/CarrosselDestaques";
 import Section from "@/components/Section";
 import type { Impacto } from "@/lib/types";
 import impactoBase from "@/data/impacto.json";
@@ -24,6 +24,14 @@ const CONQUISTAS = [
   },
 ];
 
+// Atalhos para o que o visitante costuma procurar.
+const ATALHOS = [
+  { href: "/atletismo-universitario/ranking", titulo: "Ranking", descricao: "As melhores marcas por prova" },
+  { href: "/atletismo-universitario/resultados", titulo: "Resultados", descricao: "Competições e destaques" },
+  { href: "/atletismo-universitario/galeria", titulo: "Galeria", descricao: "Fotos da equipe" },
+  { href: "/contato", titulo: "Contato", descricao: "Fale com o projeto" },
+];
+
 function Seta() {
   return (
     <span
@@ -39,38 +47,30 @@ function Seta() {
 
 export default async function Home() {
   const apresentacao = await getContent("home-apresentacao");
-  const [destaque, ...outrasNoticias] = getAllNoticias().slice(0, 3);
+  const destaques = getAllNoticias().slice(0, 6);
 
   return (
     <>
-      <div className="relative isolate flex min-h-[78dvh] items-end overflow-hidden bg-uem-black text-uem-white sm:min-h-[640px]">
+      {/* Boas-vindas baixas: o destaque da primeira tela é das notícias. */}
+      <div className="relative isolate flex min-h-[clamp(260px,34dvh,380px)] items-end overflow-hidden bg-uem-black text-uem-white">
         <Image
           src="/hero-trofeu-adhemar-2025.jpg"
           alt="Equipe do Atletismo UEM comemorando com medalhas e troféus no Troféu Adhemar Ferreira da Silva 2025"
           fill
           priority
           sizes="100vw"
-          className="-z-10 object-cover"
+          className="-z-10 object-cover object-[center_40%]"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-uem-black via-uem-black/60 to-uem-black/10" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-uem-black via-uem-black/55 to-uem-black/10" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-uem-black/70 via-uem-black/20 to-transparent" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_0%_100%,rgba(0,179,98,0.28),transparent_55%)]"
-        />
-        <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-32 sm:pb-20">
-          <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-uem-white/90">
-            <span aria-hidden="true" className="h-0.5 w-6 rounded-full bg-uem-green" />
-            Projeto de extensão · <span className="sm:hidden">UEM</span>
-            <span className="hidden sm:inline">Universidade Estadual de Maringá</span>
-          </p>
-          <h1 className="mt-4 font-display text-7xl font-bold uppercase leading-[0.85] tracking-tight sm:text-8xl lg:text-9xl">
-            Atletismo
-            <br />
-            UEM
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-uem-white/85 sm:text-xl">{apresentacao.frase}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pb-5 pt-10 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h1 className="font-display text-5xl font-bold uppercase leading-none tracking-tight sm:text-6xl">
+              Atletismo UEM
+            </h1>
+            <p className="mt-2 max-w-2xl text-uem-white/85">{apresentacao.frase}</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
             <ButtonLink href="/sobre">Conheça o projeto</ButtonLink>
             <ButtonLink href="/atletismo-universitario" variante="contornoClaro" seta={false}>
               Participe
@@ -78,6 +78,26 @@ export default async function Home() {
           </div>
         </div>
       </div>
+
+      <CarrosselDestaques noticias={destaques} />
+
+      <nav aria-label="Acesso rápido" className="bg-uem-surface">
+        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 py-6 lg:grid-cols-4">
+          {ATALHOS.map((atalho) => (
+            <li key={atalho.href}>
+              <Link
+                href={atalho.href}
+                className="group flex h-full flex-col rounded-2xl border border-uem-black/10 bg-uem-white p-4 transition-[border-color,transform] duration-200 ease-out-strong hover:border-uem-green-deep active:scale-[0.98] sm:p-5"
+              >
+                <span className="font-display text-2xl font-bold uppercase leading-none tracking-tight group-hover:text-uem-green-deep">
+                  {atalho.titulo}
+                </span>
+                <span className="mt-2 text-sm text-uem-black/70">{atalho.descricao}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <Section title="Frentes de atuação">
         <div className="grid gap-4 lg:grid-cols-5 lg:grid-rows-2">
@@ -178,44 +198,6 @@ export default async function Home() {
         </div>
       </Section>
 
-      {destaque && (
-        <Section
-          title="Últimas notícias"
-          action={
-            <Link
-              href="/noticias"
-              className="group inline-flex items-center gap-1.5 font-medium text-uem-green-deep"
-            >
-              Ver todas
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-                className="transition-transform duration-200 ease-out-strong group-hover:translate-x-0.5"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
-          }
-        >
-          <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-            <div className="revelar">
-              <NoticiaCard noticia={destaque} variante="destaque" />
-            </div>
-            {outrasNoticias.length > 0 && (
-              <div className="grid content-start gap-4">
-                {outrasNoticias.map((noticia) => (
-                  <div key={noticia.slug} className="revelar">
-                    <NoticiaCard noticia={noticia} variante="compacto" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </Section>
-      )}
     </>
   );
 }
